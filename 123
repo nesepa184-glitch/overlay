@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<title>Overlay</title>
+<style>
+  html,body{margin:0;padding:0;background:transparent;overflow:hidden;
+    font-family:'Arial Black',Arial,sans-serif;}
+  #stage{position:absolute;top:0;left:0;width:1920px;height:1080px;
+    transform-origin:top left;}
+  .plate{position:absolute;background:rgba(0,0,0,.88);border-radius:16px;
+    padding:10px 34px;color:#fff;text-align:center;}
+  .title{left:50%;transform:translateX(-50%);top:40px;font-size:64px;
+    letter-spacing:2px;white-space:nowrap;}
+  .sub{left:50%;transform:translateX(-50%);top:140px;font-size:56px;
+    letter-spacing:3px;white-space:nowrap;}
+  .down{left:50%;transform:translateX(-50%);top:230px;font-size:110px;
+    color:#ff2e6a;letter-spacing:4px;text-shadow:0 0 18px rgba(255,46,106,.55);}
+  .up{left:40px;top:760px;}
+  .up .lab{font-size:48px;}
+  .up .val{font-size:72px;color:#fff;letter-spacing:2px;}
+  .hearts{right:40px;top:760px;}
+  .hearts .lab{font-size:48px;}
+  .hearts .val{font-size:72px;color:#ff2e6a;letter-spacing:2px;}
+  .heart{display:inline-block;margin-right:12px;}
+  #minus{position:absolute;left:50%;top:400px;transform:translateX(-50%);
+    font-size:84px;color:#fff;background:rgba(255,46,106,.9);border-radius:18px;
+    padding:10px 44px;opacity:0;transition:opacity .3s;}
+  #minus.show{opacity:1;}
+</style>
+</head>
+<body>
+<div id="stage">
+  <div class="plate title" id="t1"></div>
+  <div class="plate sub">ОСТАЛОСЬ СИДЕТЬ:</div>
+  <div class="plate down" id="dval">00:00:00</div>
+  <div class="plate up"><div class="lab">УЖЕ СИЖУ:</div><div class="val" id="uval">00:00:00</div></div>
+  <div class="plate hearts"><div class="lab">ДО РУЛЕТКИ:</div>
+    <div class="val"><span class="heart">&#10084;&#65039;</span><span id="hval">0</span></div></div>
+  <div id="minus">-5 СЕК</div>
+</div>
+<script>
+const p=new URLSearchParams(location.search);
+const S={down:+(p.get('down')||localStorage.getItem('ov_down')||3871),
+         up:+(p.get('up')||localStorage.getItem('ov_up')||0),
+         hearts:+(p.get('hearts')||localStorage.getItem('ov_hearts')||0)};
+if(p.get('down')!==null){localStorage.setItem('ov_down',S.down);}
+if(p.get('up')!==null){localStorage.setItem('ov_up',S.up);}
+if(p.get('hearts')!==null){localStorage.setItem('ov_hearts',S.hearts);}
+document.getElementById('t1').textContent=p.get('title')||'СДАМСЯ — 100 ПРИСЕДАНИЙ';
+function fmt(s){s=Math.max(0,Math.floor(s));const h=String(Math.floor(s/3600)).padStart(2,'0'),
+ m=String(Math.floor(s%3600/60)).padStart(2,'0'),x=String(s%60).padStart(2,'0');return h+':'+m+':'+x;}
+function draw(){
+  document.getElementById('dval').textContent=fmt(S.down);
+  document.getElementById('uval').textContent=fmt(S.up);
+  document.getElementById('hval').textContent=S.hearts.toLocaleString('ru-RU');
+}
+function minus5(){
+  S.down=Math.max(0,S.down-5);S.up+=5;
+  localStorage.setItem('ov_down',S.down);localStorage.setItem('ov_up',S.up);
+  const m=document.getElementById('minus');m.classList.add('show');
+  setTimeout(()=>m.classList.remove('show'),2000);
+}
+if((p.get('act')||'')==='minus5'){minus5();}
+setInterval(()=>{S.down=Math.max(0,S.down-1);S.up+=1;
+  localStorage.setItem('ov_down',S.down);localStorage.setItem('ov_up',S.up);draw();},1000);
+draw();
+function fit(){const s=Math.min(innerWidth/1920,innerHeight/1080);
+  document.getElementById('stage').style.transform='scale('+s+')';}
+addEventListener('resize',fit);fit();
+</script>
+</body>
+</html>
